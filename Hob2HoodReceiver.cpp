@@ -1,4 +1,5 @@
 #include "Hob2HoodReceiver.h"
+#define USE_IRREMOTE_HPP_AS_PLAIN_INCLUDE // Required by IRremote library hpp things.
 #define DECODE_HASH  // Required by Hob2Hood example.
 #include <IRremote.hpp>
 
@@ -16,25 +17,25 @@ void Hob2HoodReceiverClass::run(void)
 		IrReceiver.resume();
 		switch (IrReceiver.decodedIRData.decodedRawData) 
 		{
-			case HOB_TO_HOOD_HASH_CODE_FAN_OFF:
+			case HOB_2_HOOD_HASH_CODE_FAN_OFF:
 				lastSpeed = 0;
 				break;
-			case HOB_TO_HOOD_HASH_CODE_FAN_1:
+			case HOB_2_HOOD_HASH_CODE_FAN_1:
 				lastSpeed = 1;
 				break;
-			case HOB_TO_HOOD_HASH_CODE_FAN_2:
+			case HOB_2_HOOD_HASH_CODE_FAN_2:
 				lastSpeed = 2;
 				break;
-			case HOB_TO_HOOD_HASH_CODE_FAN_3:
+			case HOB_2_HOOD_HASH_CODE_FAN_3:
 				lastSpeed = 3;
 				break;
-			case HOB_TO_HOOD_HASH_CODE_FAN_4:
+			case HOB_2_HOOD_HASH_CODE_FAN_4:
 				lastSpeed = 4;
 				break;
-			case HOB_TO_HOOD_HASH_CODE_LIGHT_ON:
+			case HOB_2_HOOD_HASH_CODE_LIGHT_ON:
 				lastLightStatus = 1;
 				break;
-			case HOB_TO_HOOD_HASH_CODE_LIGHT_OFF:
+			case HOB_2_HOOD_HASH_CODE_LIGHT_OFF:
 				lastLightStatus = 0;
 				break;
 			default:
