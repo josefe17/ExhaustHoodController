@@ -17,6 +17,11 @@ class ButtonControlPanelClass
 							const uint8_t SECOND_SPEED_BUTTON_PIN, const boolean IS_SECOND_SPEED_BUTTON_ACTIVE_HIGH, const boolean SECOND_SPEED_BUTTON_INTERNAL_PULLUP_ENABLE,
 							const uint8_t THIRD_SPEED_BUTTON_PIN, const boolean IS_THIRD_SPEED_BUTTON_ACTIVE_HIGH, const boolean THIRD_SPEED_BUTTON_INTERNAL_PULLUP_ENABLE,
 							const uint8_t LIGHT_BUTTON_PIN, const boolean IS_LIGHT_BUTTON_ACTIVE_HIGH, const boolean LIGHT_BUTTON_INTERNAL_PULLUP_ENABLE);
+							
+	boolean isFirstSpeedButtonHeld(void);
+	boolean isSecondSpeedButtonHeld(void);
+	boolean isThirdSpeedButtonHeld(void);
+	boolean isLightButtonHeld(void);						
 							      
 	boolean isFirstSpeedButtonPressed(void);
 	boolean isSecondSpeedButtonPressed(void);

@@ -27,6 +27,26 @@ void ButtonControlPanelClass::FSMRun(void)
 	}
 }
 
+boolean ButtonControlPanelClass::isFirstSpeedButtonHeld(void)
+{
+	return buttonBuffer[1].isButtonHeld();
+}
+
+boolean ButtonControlPanelClass::isSecondSpeedButtonHeld(void)
+{
+	return buttonBuffer[2].isButtonHeld();
+}
+
+boolean ButtonControlPanelClass::isThirdSpeedButtonHeld(void)
+{
+	return buttonBuffer[3].isButtonHeld();
+}
+
+boolean ButtonControlPanelClass::isLightButtonHeld(void);
+{
+	return buttonBuffer[0].isButtonHeld();
+}			
+
 boolean ButtonControlPanelClass::isFirstSpeedButtonPressed(void)
 {
 	return buttonBuffer[1].isButtonPressed();

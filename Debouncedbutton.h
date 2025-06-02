@@ -18,6 +18,7 @@ public class DebouncedButtonClass
 	
 	boolean isButtonPressed(void);
 	boolean isButtonLongPressPressed(void);
+	boolean isButtonHeld(void);
 	
 	private:
 	
@@ -44,6 +45,7 @@ public class DebouncedButtonClass
 	boolean buttonDebounceTimerEnabled;
 	boolean buttonLongPressTimerEnabled;
 	// FSM output signals.
+	boolean buttonHeldFlag;
 	boolean buttonPressedFlag;	
 	boolean longPressButtonPressedFlag;
 	// FSM status.
@@ -58,6 +60,8 @@ public class DebouncedButtonClass
 	void disableDebounceTimer(void);
 	void enableLongPressTimer(void);
 	void disableLongPressTimer(void);
+	void setButtonHeld(void);
+	void clearButtonHeld(void);
 	void setButtonPresed(void);
 	void clearButtonPresed(void);	
 	void setButtonLongPressPresed(void);

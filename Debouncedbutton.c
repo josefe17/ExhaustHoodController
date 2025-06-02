@@ -16,9 +16,15 @@ DebouncedButtonClass::DebouncedButtonClass(const uint8_t BUTTON_PIN, const boole
 		pinMode(BUTTON_PIN, INPUT);
 	}
 	// Required to avoid having an unknown state if a read happens prior to initializing the FSM
+	buttonHeldFlag = false;
 	buttonPressedFlag = false;
 	longPressButtonPressedFlag = false;
 }
+
+boolean DebouncedButtonClass::isButtonHeld(void)
+{
+	return buttonHeldFlag;
+}	
 
 boolean DebouncedButtonClass::isButtonPressed(void)
 {
@@ -32,6 +38,7 @@ boolean DebouncedButtonClass::isButtonLongPressPressed(void)
 
 void DebouncedButtonClass::FSMInit(void)
 {
+	buttonHeldFlag = false;
 	buttonPressedFlag = false;
 	longPressButtonPressedFlag = false;
 	buttonDebounceTimerEnabled = false;
@@ -45,118 +52,126 @@ void DebouncedButtonClass::FSMrun(void)
 	switch (buttonState)
 	{
 		case released:
-			if (isPinLineAsserted(button))
+			if (isPinLineAsserted())
 			{
-				enableDebounceTimer(button);
+				enableDebounceTimer();
 				nextState = pressedValidationPending;
 			}
 			else
 			{
 				nextState = released;
-			}			
-			clearButtonPresed(button);
-			clearButtonLongPressPresed(button);
+			}
+			clearButtonHeld();
+			clearButtonPresed();
+			clearButtonLongPressPresed();
 			// This is the crucial part.
 			break;
 		case pressedValidationPending:
-			if (isDebounceTimeoutOver(button))
+			if (isDebounceTimeoutOver())
 			{
-				if (isPinLineAsserted(button))
+				if (isPinLineAsserted())
 				{
-					enableLongPressTimer(button);
+					enableLongPressTimer();
+					setButtonHeld();
 					nextState = pressed;
 				}
 				else
 				{
-					disableLongPressTimer(button);
+					disableLongPressTimer();
+					clearButtonHeld();
 					nextState = released;
 				}
-				disableDebounceTimer(button);
+				disableDebounceTimer();
 			}
 			else
 			{
+				clearButtonHeld();
 				nextState = pressedValidationPending;
 			}
-			clearButtonPresed(button);
-			clearButtonLongPressPresed(button);
+			clearButtonPresed();
+			clearButtonLongPressPresed();
 			break;
 		case pressed:
-			if (isPinLineAsserted(button))
+			setButtonHeld();
+			if (isPinLineAsserted())
 			{
-				if (isLongPressTimeoutOver(button))
+				if (isLongPressTimeoutOver())
 				{
-					disableLongPressTimer(button);
-					setButtonLongPressPresed(button);
+					disableLongPressTimer();
+					setButtonLongPressPresed();
 					nextState = longPressPressed;
 				}
 				else
 				{
-					clearButtonLongPressPresed(button);
+					clearButtonLongPressPresed();
 					nextState = pressed;
 				}
-				clearButtonPresed(button);
+				clearButtonPresed();
 			}
 			else
 			{
-				enableDebounceTimer(button);
-				clearButtonPresed(button);
-				clearButtonLongPressPresed(button);
+				enableDebounceTimer();
+				clearButtonPresed();
+				clearButtonLongPressPresed();
 				nextState = releasedValidationPending;
 			}
 			break;
 		case longPressPressed:
-			if (isPinLineAsserted(button))
+			setButtonHeld();
+			if (isPinLineAsserted())
 			{
 				nextState = longPressPressed;
 			}
 			else
 			{
-				enableDebounceTimer(button);
+				enableDebounceTimer();
 				nextState = longPressReleasedValidationPending;
 			}
-			clearButtonPresed(button);
-			clearButtonLongPressPresed(button);
+			clearButtonPresed();
+			clearButtonLongPressPresed();
 			break;
 		case releasedValidationPending:
-			if (isDebounceTimeoutOver(button))
+			setButtonHeld();
+			if (isDebounceTimeoutOver())
 			{
-				if (isPinLineAsserted(button))
+				if (isPinLineAsserted())
 				{
-					if (isLongPressTimeoutOver(button))
+					if (isLongPressTimeoutOver())
 					{
-						disableDebounceTimer(button);
-						disableLongPressTimer(button);
-						setButtonLongPressPresed(button);
-						nextState = longPressButtonPressedFlag;
+						disableDebounceTimer();
+						disableLongPressTimer();
+						setButtonLongPressPresed();
+						nextState = longPressPressed;
 					}
 					else
 					{
-						disableDebounceTimer(button);
-						clearButtonLongPressPresed(button);						
+						disableDebounceTimer();												
+						clearButtonLongPressPresed();
 						nextState = pressed;
 					}
-					clearButtonPresed(button);
+					clearButtonPresed();
 				}
 				else
 				{
-					disableDebounceTimer(button);
-					disableLongPressTimer(button);
-					setButtonPresed(button);
-					clearButtonLongPressPresed(button);
+					disableDebounceTimer();
+					disableLongPressTimer();					
+					setButtonPresed();
+					clearButtonLongPressPresed();
 					nextState = released;
 				}
 			}
 			else
 			{
-				clearButtonPresed(button);
-				clearButtonLongPressPresed(button);
+				clearButtonPresed();
+				clearButtonLongPressPresed();
 				nextState = releasedValidationPending;
 			}
 			break;
 		case longPressReleasedValidationPending:
-			if (isDebounceTimeoutOver(button))
+			setButtonHeld();
+			if (isDebounceTimeoutOver())
 			{
-				if (isPinLineAsserted(button))
+				if (isPinLineAsserted())
 				{
 					nextState = longPressPressed;
 				}
@@ -164,14 +179,14 @@ void DebouncedButtonClass::FSMrun(void)
 				{
 					nextState = released;
 				}
-				disableDebounceTimer(button);
+				disableDebounceTimer();
 			}
 			else
 			{
 				nextState = longPressReleasedValidationPending;
 			}
-			clearButtonPresed(button);
-			clearButtonLongPressPresed(button);
+			clearButtonPresed();
+			clearButtonLongPressPresed();
 			break;			
 	}
 	buttonState = nextState;	
@@ -219,6 +234,16 @@ void DebouncedButtonClass::enableLongPressTimer(void)
 void DebouncedButtonClass::disableLongPressTimer(void)
 {
 	buttonLongPressTimerEnabled = false;
+}
+
+void DebouncedButtonClass::setButtonHeld(void)
+{
+	buttonHeldFlag = true;
+}
+
+void DebouncedButtonClass::clearButtonHeld(void)
+{
+	buttonHeldFlag = false;
 }
 
 void DebouncedButtonClass::setButtonPresed(void)
