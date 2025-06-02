@@ -1,0 +1,48 @@
+Pusación corta botón de luz: toggle
+Pusación corta botón de luz con luz on y cornisas on: luz off y pulso cornisas off
+Pusación corta botón de luz con luz off y cornisas off: luz on y pulso cornisas on
+Pusación corta botón de luz con luz on y cornisas off: pulso cornisas on
+Pusación corta botón de luz con luz off y cornisas on: pulso cornisas off
+(Si no hay mismatch hace toggle de ambas y si hay mismatch matchea cornisas a luz)
+Si cambia cornisas sin petición de cambio previo de la campana: la luz se ajusta a ese estado
+Si el comando es desde la placa, no ajusta cornisas
+
+Extractora:
+Remapeo botones: Power: on y off, 2: bajar velocidad, 3: subir velocidad, sin desbordamiento.
+Todos con toques cortos y memoria de estado (ojo independiente velocidad y encendido)
+
+
+Ajustes:
+(Sólo con luz y motor apagados)
+Off largo + luz largo=> Luz no controlable por la encimera
+Off largo + 2 largo + luz largo=> Luz sólo desconectable por la encimera
+Off largo + 3 largo + luz largo=>  => Luz controlable por la encimera
+
+Off largo + 2 largo => la encimera sólo enciende la campana al último ajuste (la velocidad sólo se puede cambiar por la campana)
+Off largo + 3 largo => el comando de velocidad de la encimera es aumentado un escalón (salvo off)
+Off largo + 2 largo + 3 largo => hob2hood operacion normal extracción
+Off largo + 2 largo + 3 largo + luz largo => hob2hood deshabilitado extracción
+
+Luz largo + 2 largo => habilita y deshabilita el control de cornisas desde la campana y todas las pulsaciones del
+botón de la luz hacen toggle de la luz cuando está deshabilitado
+Luz largo + 3 largo => habilita y deshabilita el control de la luz desde cornisas
+
+Añadir mecanismo para detectar validación de pulsación en curso para permitir pulsaciones simultáneas 
+
+Inputs
+De botón: awaiting, released, pressse and long press pressed
+De luz externa: estado y flanco
+De IR: comando
+
+Variables: 
+Hob2hood exhaust operation mode (2 bits): Persistent
+Hob2hood light operation mode (2 bits): Persistent
+Cabinet2HoodLight linkage enabled (1 bit): Persistent
+Hood2Cabinet light switching enabled (1 bit): Persistent
+Light command last source: Panel, Hob or external light (2 bits)
+Exhaust command last source: Panel or hob (1 bit)
+Hood light status (1 bit): persistent
+Exhaust status (1 bit): persistent
+Exhaust speed (2 bits): persistent
+
+
