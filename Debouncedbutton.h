@@ -11,15 +11,13 @@ public class DebouncedButtonClass
 	public:
 	
 	DebouncedButtonClass(const uint8_t BUTTON_PIN, const boolean IS_BUTTON_ACTIVE_HIGH, const boolean BUTTON_INTERNAL_PULLUP_ENABLE,
-						 const uint32_t BUTTON_DEBOUNCE_TIME_MS, const uint32_t BUTTON_LONG_PRESS_TIME_MS);
+						 const uint32_t BUTTON_CYCLE_TIME_MS, const uint16_t BUTTON_DEBOUNCE_CYCLE_COUNTS);
 	
 	void FSMInit(void);
 	void FSMrun(void);
 	
-	boolean isButtonPressed(void);
-	boolean isButtonLongPressPressed(void);
-	boolean isButtonHeld(void);
-	
+	uint16_t getButtonCurrentPulseCounts(void);
+	uint16_t getButtonLastPulseCounts(void);
 	private:
 	
 	// FSM feasible statuses.
@@ -27,45 +25,43 @@ public class DebouncedButtonClass
 	{
 		released,
 		pressedValidationPending,
-		pressed,
-		longPressPressed,
-		releasedValidationPending,
-		longPressReleasedValidationPending,
+		pressed,		
+	    releasedValidationPending
 	};
 	
 			
 	// FSM input signals.
+	uint32_t buttonCycleTime;
+    uint32_t buttonCycleTimeCounter;
 	uint8_t buttonInputPin;
 	boolean buttonInputPinLogicLevel;
-	uint32_t buttonDebounceTime;
-	uint32_t buttonLongPressTime;
-	uint32_t buttonDebounceTimeoutInstant;
-	uint32_t buttonLongPressTimeoutInstant;
-	// FSM input/output signals.
+	uint16_t buttonDebounceCycleCounts;
 	boolean buttonDebounceTimerEnabled;
-	boolean buttonLongPressTimerEnabled;
+    uint16_t buttonDebounceCycleCounter;
 	// FSM output signals.
-	boolean buttonHeldFlag;
-	boolean buttonPressedFlag;	
-	boolean longPressButtonPressedFlag;
+    uint16_t buttonCurrentCycleCount;
+    uint16_t buttonLastCycleCount;
 	// FSM status.
 	ButtonState buttonState;
 	
 	// FSM input signals handling.
-	boolean isPinLineAsserted(void);
+	boolean isPinLineAsserted(void);    
 	boolean isDebounceTimeoutOver(void);
-	boolean isLongPressTimeoutOver(void);
+    
 	// FSM output signals handling.
 	void enableDebounceTimer(void);
-	void disableDebounceTimer(void);
-	void enableLongPressTimer(void);
-	void disableLongPressTimer(void);
-	void setButtonHeld(void);
-	void clearButtonHeld(void);
-	void setButtonPresed(void);
-	void clearButtonPresed(void);	
-	void setButtonLongPressPresed(void);
-	void clearButtonLongPressPresed(void);	
+	void disableDebounceTimer(void);    
+    void clearCurrentPulseCounts(void);
+    void incrementCurrentPulseCounts(void);
+
+	// Button debounce sub-FSM handling.
+    void runDebounceTimer(void);
+    
+    // Counter latch sub-FSM handling
+    void copyCurrentToLastPulseCounts(void);
+    
+    // FSM clock functions    
+    boolean checkFSMClockTimeoutAndReload();    
 }
 
 #endif
