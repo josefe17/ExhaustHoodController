@@ -18,10 +18,6 @@ class ButtonControlPanelClass
 							const uint8_t THIRD_SPEED_BUTTON_PIN, const boolean IS_THIRD_SPEED_BUTTON_ACTIVE_HIGH, const boolean THIRD_SPEED_BUTTON_INTERNAL_PULLUP_ENABLE,
 							const uint8_t LIGHT_BUTTON_PIN, const boolean IS_LIGHT_BUTTON_ACTIVE_HIGH, const boolean LIGHT_BUTTON_INTERNAL_PULLUP_ENABLE);
 							
-	boolean isFirstSpeedButtonHeld(void);
-	boolean isSecondSpeedButtonHeld(void);
-	boolean isThirdSpeedButtonHeld(void);
-	boolean isLightButtonHeld(void);						
 							      
 	boolean isFirstSpeedButtonPressed(void);
 	boolean isSecondSpeedButtonPressed(void);
@@ -41,6 +37,26 @@ class ButtonControlPanelClass
 	// This is private beacuse is physically set (there are 4 buttons only), thus it cannot be changed.
 	const uint8_t NUMBER_OF_BUTTONS = 4; // LIGHT, 1ST SPEED/ON-OFF, 2ND SPEED, 3RD SPEED
 	DebouncedButtonClass[NUMBER_OF_BUTTONS] buttonBuffer;
+	
+	// Buffers for synchronizating all events (for dual and triple press)	
+	boolean firstSpeedButtonPressedBuffer;
+	boolean secondSpeedButtonPressedBuffer;
+	boolean thirdSpeedButtonPressedBuffer;
+	boolean lightButtonPressedBuffer;
+	
+	boolean firstSpeedButtonLongPressPressedBuffer;
+	boolean secondSpeedButtonLongPressPressedBuffer;
+	boolean thirdSpeedButtonLongPressPressedBuffer;
+	boolean lightButtonLongPressPressedBuffer;	
+	
+	// Latch for disabling return values until all buttons actions are sync.
+	
+	boolean voidButtonActionsReleases;
+	
+	boolean isFirstSpeedButtonHeld(void);
+	boolean isSecondSpeedButtonHeld(void);
+	boolean isThirdSpeedButtonHeld(void);
+	boolean isLightButtonHeld(void);			
 }
 
 #endif

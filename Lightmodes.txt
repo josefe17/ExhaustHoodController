@@ -1,8 +1,8 @@
 Pusación corta botón de luz: toggle
-Pusación corta botón de luz con luz on y cornisas on: luz off y pulso cornisas off
-Pusación corta botón de luz con luz off y cornisas off: luz on y pulso cornisas on
-Pusación corta botón de luz con luz on y cornisas off: pulso cornisas on
-Pusación corta botón de luz con luz off y cornisas on: pulso cornisas off
+Pusación larga botón de luz con luz on y cornisas on: luz off y pulso cornisas off
+Pusación larga botón de luz con luz off y cornisas off: luz on y pulso cornisas on
+Pusación larga botón de luz con luz on y cornisas off: pulso cornisas on
+Pusación larga botón de luz con luz off y cornisas on: pulso cornisas off
 (Si no hay mismatch hace toggle de ambas y si hay mismatch matchea cornisas a luz)
 Si cambia cornisas sin petición de cambio previo de la campana: la luz se ajusta a ese estado
 Si el comando es desde la placa, no ajusta cornisas
@@ -44,5 +44,25 @@ Exhaust command last source: Panel or hob (1 bit)
 Hood light status (1 bit): persistent
 Exhaust status (1 bit): persistent
 Exhaust speed (2 bits): persistent
+
+if (anybuttonheld) > awaitForAction
+case awaitForAction
+	if (onlyLightIsShortPressed) > requestLightToToggle
+	if (onlySpeed1IsShortPressed) > requestMotorToToggle
+	if (onlySpeed2IsShortPressed) > requestMotorToSpeedDown
+	if (onlySpeed3IsShortPressed) > requestMotorToSpeedUp
+	if (onlyLightIsLongPressed) > followCornisas
+	
+	function multipleConditionsAreValidated {
+		return isHeld && (isShortPressed || isLongPressed)
+	}
+	
+	
+	Mientras que haya botones presionados sin devolver un valor, se espera a que lo devuelvan. Una vez que lo hayan devuelto, se anota hasta que todos lo hayan devuelto y este sería el resultado.
+	
+	if  (Button1IsHeld)
+		isButton1LongPressed = getLongPressed
+		isButton1ShortPressed = getLongPressed
+	
 
 

@@ -17,6 +17,15 @@ void ButtonControlPanelClass::FSMInit(void)
 	{
 		buttonBuffer[index].FSMInit();
 	}
+	voidButtonActionsReleases = true;
+	firstSpeedButtonPressedBuffer = false;
+	secondSpeedButtonPressedBuffer = false;
+	thirdSpeedButtonPressedBuffer = false;
+	lightButtonPressedBuffer = false;	
+	firstSpeedButtonLongPressPressedBuffer = false;
+	secondSpeedButtonLongPressPressedBuffer = false;
+	thirdSpeedButtonLongPressPressedBuffer = false;
+	lightButtonLongPressPressedBuffer = false;	
 }
 
 void ButtonControlPanelClass::FSMRun(void)
@@ -25,6 +34,39 @@ void ButtonControlPanelClass::FSMRun(void)
 	{
 		buttonBuffer[index].FSMrun();
 	}
+	voidButtonActionsReleases = false;
+	// Race condition for validating actions
+	// All buttons shall be either released or long press pressed and still holding
+	for (uint8_t index; index < NUMBER_OF_BUTTONS; ++index)
+	{
+		if (buttonBuffer[index].isButtonHeld() && !buttonBuffer[index].isButtonLongPressPressed())
+		{
+			voidButtonActionsReleases = true;
+		}
+	}
+	// In any case we capture short presses because otherwise we lose them
+	// and they are not simultanous with long presses
+	firstSpeedButtonPressedBuffer = buttonBuffer[1].isButtonPressed();
+	secondSpeedButtonPressedBuffer = buttonBuffer[2].isButtonPressed();
+	thirdSpeedButtonPressedBuffer = buttonBuffer[3].isButtonPressed();
+	// Long press flags are only updated when the the flag is already false or that button is released
+	if (!(firstSpeedButtonLongPressPressedBuffer && buttonBuffer[1].isButtonHeld()))
+	{
+		firstSpeedButtonLongPressPressedBuffer = buttonBuffer[1].isButtonLongPressPressed();
+	}
+	if (!(secondSpeedButtonLongPressPressedBuffer && buttonBuffer[2].isButtonHeld()))
+	{
+		secondSpeedButtonLongPressPressedBuffer = buttonBuffer[2].isButtonLongPressPressed();
+	}
+	if (!(thirdSpeedButtonLongPressPressedBuffer && buttonBuffer[3].isButtonHeld()))
+	{
+		thirdSpeedButtonLongPressPressedBuffer = buttonBuffer[3].isButtonLongPressPressed();
+	}
+	if (!(lightButtonLongPressPressedBuffer && buttonBuffer[0].isButtonHeld()))
+	{
+		lightButtonLongPressPressedBuffer = buttonBuffer[0].isButtonLongPressPressed();
+	}
+	
 }
 
 boolean ButtonControlPanelClass::isFirstSpeedButtonHeld(void)
@@ -49,40 +91,72 @@ boolean ButtonControlPanelClass::isLightButtonHeld(void);
 
 boolean ButtonControlPanelClass::isFirstSpeedButtonPressed(void)
 {
-	return buttonBuffer[1].isButtonPressed();
+	if (voidButtonActionsReleases)
+	{
+		return false;
+	}
+	return firstSpeedButtonPressedBuffer;
 }
 
 boolean ButtonControlPanelClass::isSecondSpeedButtonPressed(void)
 {
-	return buttonBuffer[2].isButtonPressed();
+	if (voidButtonActionsReleases)
+	{
+		return false;
+	}
+	return secondSpeedButtonPressedBuffer;
 }
 
 boolean ButtonControlPanelClass::isThirdSpeedButtonPressed(void)
 {
-	return buttonBuffer[3].isButtonPressed();
+	if (voidButtonActionsReleases)
+	{
+		return false;
+	}
+	return thirdSpeedButtonPressedBuffer;
 }
 
 boolean ButtonControlPanelClass::isLightButtonPressed(void)
 {
-	return buttonBuffer[0].isButtonPressed();
+	if (voidButtonActionsReleases)
+	{
+		return false;
+	}
+	return lightButtonPressedBuffer;
 }
 
 boolean ButtonControlPanelClass::isFirstSpeedButtonLongPressPressed(void)
 {
-	return buttonBuffer[1].isButtonLongPressPressed();
+	if (voidButtonActionsReleases)
+	{
+		return false;
+	}
+	return firstSpeedButtonLongPressPressedBuffer;
 }
 
 boolean ButtonControlPanelClass::isSecondSpeedButtonLongPressPressed(void)
 {
-	return buttonBuffer[2].isButtonLongPressPressed();
+	if (voidButtonActionsReleases)
+	{
+		return false;
+	}
+	return secondSpeedButtonLongPressPressedBuffer;
 }
 
 boolean ButtonControlPanelClass::isThirdSpeedButtonLongPressPressed(void)
 {
-	return buttonBuffer[3].isButtonLongPressPressed();
+	if (voidButtonActionsReleases)
+	{
+		return false;
+	}
+	return thirdSpeedButtonLongPressPressedBuffer;
 }
 
 boolean ButtonControlPanelClass::isLightButtonLongPressPressed(void)
 {
-	return buttonBuffer[0].isButtonLongPressPressed();
+	if (voidButtonActionsReleases)
+	{
+		return false;
+	}
+	return lightButtonLongPressPressedBuffer;
 }
