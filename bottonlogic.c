@@ -86,6 +86,7 @@ void proccessPresses()
                 lightButtonMultipleModeEnabled = false;
                 voidButtonActionsReleases = true;
             }
+        }
         else
         {
             processSingle();
