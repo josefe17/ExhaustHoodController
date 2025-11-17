@@ -111,6 +111,16 @@ void DebouncedButtonClass::FSMrun(void)
     }
 }
 
+uint16_t DebouncedButtonClass::getButtonCurrentPulseCounts(void)
+{
+    return buttonCurrentCycleCount;
+}
+
+uint16_t DebouncedButtonClass::getButtonLastPulseCounts(void)
+{
+    return buttonLastCycleCount;
+}
+
 boolean DebouncedButtonClass::isPinLineAsserted(void)
 {
 	if (buttonInputPinLogicLevel)
