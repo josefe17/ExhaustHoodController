@@ -6,7 +6,7 @@
 
 #include <Arduino.h>
 
-public class DebouncedButtonClass
+class DebouncedButtonClass
 {
 	public:
 	
@@ -62,6 +62,6 @@ public class DebouncedButtonClass
     
     // FSM clock functions    
     boolean checkFSMClockTimeoutAndReload();    
-}
+};
 
 #endif
