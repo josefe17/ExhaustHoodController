@@ -2,7 +2,7 @@
 
 DebouncedButtonClass::DebouncedButtonClass(const uint8_t BUTTON_PIN, const boolean IS_BUTTON_ACTIVE_HIGH, const boolean BUTTON_INTERNAL_PULLUP_ENABLE,
 										   const uint32_t BUTTON_CYCLE_TIME_MS, const uint16_t BUTTON_DEBOUNCE_CYCLE_COUNTS)
-{										   
+{
 	buttonInputPin = BUTTON_PIN;
 	buttonInputPinLogicLevel = IS_BUTTON_ACTIVE_HIGH;
 	buttonCycleTime = BUTTON_CYCLE_TIME_MS;
@@ -17,12 +17,12 @@ DebouncedButtonClass::DebouncedButtonClass(const uint8_t BUTTON_PIN, const boole
 	}
 	// Required to avoid having an unknown state if a read happens prior to initializing the FSM
     buttonCurrentCycleCount = 0;
-    buttonLastCycleCount = 0; 
+    buttonLastCycleCount = 0;
  }
 
 
 void DebouncedButtonClass::FSMInit(void)
-{    
+{
     // Force FSM to run at the first iteration
     buttonCycleTimeCounter =  millis() + buttonCycleTime;
     buttonCurrentCycleCount = 0;
@@ -30,7 +30,7 @@ void DebouncedButtonClass::FSMInit(void)
 }
 
 void DebouncedButtonClass::FSMrun(void)
-{   
+{
     if (checkFSMClockTimeoutAndReload())
     {
         ButtonState nextState;
@@ -63,7 +63,7 @@ void DebouncedButtonClass::FSMrun(void)
                     {
                         clearCurrentPulseCounts();
                         nextState = released;
-                    }                    
+                    }
                 }
                 else
                 {
@@ -81,7 +81,7 @@ void DebouncedButtonClass::FSMrun(void)
                 {
                     enableDebounceTimer();
                     nextState = releasedValidationPending;
-                }            
+                }
                 incrementCurrentPulseCounts();
                 break;
             case releasedValidationPending:
@@ -97,16 +97,16 @@ void DebouncedButtonClass::FSMrun(void)
                     {
                         clearCurrentPulseCounts();
                         nextState = released;
-                    }                    
+                    }
                 }
                 else
                 {
                     incrementCurrentPulseCounts();
                     nextState = releasedValidationPending;
                 }
-                break;            
+                break;
         }
-        buttonState = nextState;	
+        buttonState = nextState;
         runDebounceTimer();
     }
 }
@@ -135,9 +135,8 @@ boolean DebouncedButtonClass::isPinLineAsserted(void)
 
 boolean DebouncedButtonClass::isDebounceTimeoutOver(void)
 {
-	return (buttonDebounceCycleCounter >= buttonCurrentCycleCount);
+	return (buttonDebounceCycleCounter >= buttonDebounceCycleCounts);
 }
-
 
 void DebouncedButtonClass::enableDebounceTimer(void)
 {
@@ -170,7 +169,7 @@ void DebouncedButtonClass::runDebounceTimer(void)
 
 void DebouncedButtonClass::copyCurrentToLastPulseCounts(void)
 {
-    buttonLastCycleCount = buttonCurrentCycleCount;    
+    buttonLastCycleCount = buttonCurrentCycleCount;
 }
 
 boolean DebouncedButtonClass::checkFSMClockTimeoutAndReload()
