@@ -10,6 +10,10 @@ class DebouncedButtonClass
 {
 	public:
 	
+    //  Default constructor
+    //  Required due to the array in ButtonControlPanel
+    DebouncedButtonClass();
+    
 	DebouncedButtonClass(const uint8_t BUTTON_PIN, const boolean IS_BUTTON_ACTIVE_HIGH, const boolean BUTTON_INTERNAL_PULLUP_ENABLE,
 						 const uint32_t BUTTON_CYCLE_TIME_MS, const uint16_t BUTTON_DEBOUNCE_CYCLE_COUNTS);
 	

@@ -4,11 +4,11 @@
 // This module processes the exhaust hood physical keyboard.
 
 #include <Arduino.h>
-#include "DebouncedButton.h"
+#include <Debouncedbutton.h>
 
 class ButtonControlPanelClass
 {
-	public:	
+	public:
 	
 	const uint32_t BUTTON_CYCLE_TIME_MS = 20;
 	const uint16_t BUTTON_DEBOUNCE_CYCLE_COUNTS = 3; // Times BUTTON_CYCLE_TIME_MS = 60 ms
@@ -74,8 +74,8 @@ class ButtonControlPanelClass
     };   
 	
 	// This is private beacuse is physically set (there are 4 buttons only), thus it cannot be changed.
-	const uint8_t NUMBER_OF_BUTTONS = 4; // LIGHT, 1ST SPEED/ON-OFF, 2ND SPEED, 3RD SPEED
-	DebouncedButtonClass[NUMBER_OF_BUTTONS] buttonBuffer;
+	static const uint8_t NUMBER_OF_BUTTONS = 4; // LIGHT, 1ST SPEED/ON-OFF, 2ND SPEED, 3RD SPEED
+	DebouncedButtonClass buttonBuffer[NUMBER_OF_BUTTONS];
     
     ControlPanelStatus controlPanelStatus;
 	
@@ -121,6 +121,6 @@ class ButtonControlPanelClass
 	boolean isSecondSpeedButtonLongPressPressed(void); //
 	boolean isThirdSpeedButtonLongPressPressed(void); //
 	boolean isLightButtonLongPressPressed(void); //     
-}
+};
 
 #endif
