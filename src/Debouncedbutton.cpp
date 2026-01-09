@@ -19,8 +19,12 @@ DebouncedButtonClass::DebouncedButtonClass(const uint8_t BUTTON_PIN, const boole
     buttonCurrentCycleCount = 0;
     buttonLastCycleCount = 0;
  }
-
-
+ 
+ DebouncedButtonClass::DebouncedButtonClass()
+ {
+    return;
+ } 
+ 
 void DebouncedButtonClass::FSMInit(void)
 {
     // Force FSM to run at the first iteration
