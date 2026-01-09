@@ -22,6 +22,6 @@ class LatchingRelayClass
 	uint32_t pulseDurationMs;	
 	uint32_t pulseEndInstant;
 	boolean isPulseRunning;
-}
+};
 
 #endif

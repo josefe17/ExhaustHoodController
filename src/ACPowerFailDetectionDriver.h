@@ -16,7 +16,9 @@ class ACPowerFailDetectionClass
 	
 	void retrieveDataFromEEPROM(void);
 
-	private:	
+	private:
+    
+    uint8_t inputPin;
 	
 	// Basically this is a physical RAM address whose content is another
 	// physical RAM address whose content is the data to persist on EEPROM
@@ -26,7 +28,7 @@ class ACPowerFailDetectionClass
 	
 	boolean isACFailDetectionInterruptFallingEdgeTriggered;
 
-	void persistDataCallback(void);
-}
+	static void persistDataCallback(void);
+};
 
 #endif

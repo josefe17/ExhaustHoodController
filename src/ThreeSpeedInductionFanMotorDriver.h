@@ -31,6 +31,6 @@ class ThreeSpeedInductionMotorClass
 	boolean thirdSpeedLogicLevel;
 	boolean isFirstSpeedCumulative;
 	boolean isSecondSpeedCumulative;
-}
+};
 
 #endif

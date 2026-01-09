@@ -17,6 +17,6 @@ class ExternalLightningInputClass
 	private:	
 	uint8_t inputPin;
 	boolean pinLogicLevel;
-}
+};
 
 #endif

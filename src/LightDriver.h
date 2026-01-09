@@ -19,6 +19,6 @@ class LightClass
 	uint8_t controlPin;
 	boolean pinLogicLevel;
 	boolean status;
-}
+};
 
 #endif

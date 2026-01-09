@@ -6,13 +6,14 @@ ACPowerFailDetectionClass::ACPowerFailDetectionClass(const uint8_t INPUT_PIN, co
 {
 	pointerToDataToPersist = POINTER_TO_DATA_TO_PERSIST_ON_POWER_FAIL;
 	storeAddress = STORE_ADDRESS;	
+    inputPin = INPUT_PIN;
 	if (IS_INTERNAL_PULLUP_ENABLED)
 	{	
-		pinMode(INPUT_PIN, INPUT_PULLUP);
+		pinMode(inputPin, INPUT_PULLUP);
 	}
 	else
 	{
-		pinMode(INPUT_PIN, INPUT);
+		pinMode(inputPin, INPUT);
 	}	
 	isACFailDetectionInterruptFallingEdgeTriggered = IS_DETECTION_FALLING_EDGE_TRIGGERED; 	
 }
@@ -21,21 +22,21 @@ void ACPowerFailDetectionClass::beginMonitoringACPower(void)
 {
 	if (isACFailDetectionInterruptFallingEdgeTriggered)
 	{
-		attachInterrupt(digitalPinToInterrupt(INPUT_PIN), persistDataCallback, FALLING);
+		attachInterrupt(digitalPinToInterrupt(inputPin), persistDataCallback, FALLING);
 	}
 	else
 	{
-		attachInterrupt(digitalPinToInterrupt(INPUT_PIN), persistDataCallback, RISING);
+		attachInterrupt(digitalPinToInterrupt(inputPin), persistDataCallback, RISING);
 	}	
 }
 
 void ACPowerFailDetectionClass::retrieveDataFromEEPROM(void)
 {
-	EEPROM.get(storeAddress, *pointerToDataToPersist);
+	EEPROM.get(storeAddress, (*(uint8_t*)pointerToDataToPersist));
 }
 
 void ACPowerFailDetectionClass::persistDataCallback(void)
 {
-	EEPROM.put(storeAddress, *pointerToDataToPersist);
+	EEPROM.put(storeAddress, (*(uint8_t*)pointerToDataToPersist));
 }
 	

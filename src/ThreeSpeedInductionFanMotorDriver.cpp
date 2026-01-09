@@ -21,10 +21,10 @@ ThreeSpeedInductionMotorClass::ThreeSpeedInductionMotorClass(const uint8_t FIRST
 						 
 void ThreeSpeedInductionMotorClass::setSpeed(uint8_t speed)
 {
-	switch speed
+	switch (speed)
 	{
 		case 0:
-			turnOff()
+			turnOff();
 			return;
 		case 1:
 			setFirstSpeed();
