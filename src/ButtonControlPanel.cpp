@@ -1,365 +1,282 @@
 #include "ButtonControlPanel.h"
+#include "Debouncedbutton.h"
 
 ButtonControlPanelClass::ButtonControlPanelClass(const uint8_t FIRST_SPEED_BUTTON_PIN, const boolean IS_FIRST_SPEED_BUTTON_ACTIVE_HIGH, const boolean FIRST_SPEED_BUTTON_INTERNAL_PULLUP_ENABLE,
 					  const uint8_t SECOND_SPEED_BUTTON_PIN, const boolean IS_SECOND_SPEED_BUTTON_ACTIVE_HIGH, const boolean SECOND_SPEED_BUTTON_INTERNAL_PULLUP_ENABLE,
 					  const uint8_t THIRD_SPEED_BUTTON_PIN, const boolean IS_THIRD_SPEED_BUTTON_ACTIVE_HIGH, const boolean THIRD_SPEED_BUTTON_INTERNAL_PULLUP_ENABLE,
 					  const uint8_t LIGHT_BUTTON_PIN, const boolean IS_LIGHT_BUTTON_ACTIVE_HIGH, const boolean LIGHT_BUTTON_INTERNAL_PULLUP_ENABLE)
-{
-	buttonBuffer[1] = DebouncedButtonClass(FIRST_SPEED_BUTTON_PIN, IS_FIRST_SPEED_BUTTON_ACTIVE_HIGH, FIRST_SPEED_BUTTON_INTERNAL_PULLUP_ENABLE, BUTTON_CYCLE_TIME_MS, BUTTON_DEBOUNCE_CYCLE_COUNTS);
-	buttonBuffer[2] = DebouncedButtonClass(SECOND_SPEED_BUTTON_PIN, IS_SECOND_SPEED_BUTTON_ACTIVE_HIGH, SECOND_SPEED_BUTTON_INTERNAL_PULLUP_ENABLE, BUTTON_CYCLE_TIME_MS, BUTTON_DEBOUNCE_CYCLE_COUNTS);
-	buttonBuffer[3] = DebouncedButtonClass(THIRD_SPEED_BUTTON_PIN, IS_THIRD_SPEED_BUTTON_ACTIVE_HIGH, THIRD_SPEED_BUTTON_INTERNAL_PULLUP_ENABLE, BUTTON_CYCLE_TIME_MS, BUTTON_DEBOUNCE_CYCLE_COUNTS);
-	buttonBuffer[0] = DebouncedButtonClass(LIGHT_BUTTON_PIN, IS_LIGHT_BUTTON_ACTIVE_HIGH, LIGHT_BUTTON_INTERNAL_PULLUP_ENABLE, BUTTON_CYCLE_TIME_MS, BUTTON_DEBOUNCE_CYCLE_COUNTS);
+{ 
+	FirstSpeedButton = DebouncedButtonClass(FIRST_SPEED_BUTTON_PIN, IS_FIRST_SPEED_BUTTON_ACTIVE_HIGH, FIRST_SPEED_BUTTON_INTERNAL_PULLUP_ENABLE, BUTTON_CYCLE_TIME_MS, BUTTON_DEBOUNCE_CYCLE_COUNTS);
+	SecondSpeedButton = DebouncedButtonClass(SECOND_SPEED_BUTTON_PIN, IS_SECOND_SPEED_BUTTON_ACTIVE_HIGH, SECOND_SPEED_BUTTON_INTERNAL_PULLUP_ENABLE, BUTTON_CYCLE_TIME_MS, BUTTON_DEBOUNCE_CYCLE_COUNTS);
+	ThirdSpeedButton = DebouncedButtonClass(THIRD_SPEED_BUTTON_PIN, IS_THIRD_SPEED_BUTTON_ACTIVE_HIGH, THIRD_SPEED_BUTTON_INTERNAL_PULLUP_ENABLE, BUTTON_CYCLE_TIME_MS, BUTTON_DEBOUNCE_CYCLE_COUNTS);
+	LightButton = DebouncedButtonClass(LIGHT_BUTTON_PIN, IS_LIGHT_BUTTON_ACTIVE_HIGH, LIGHT_BUTTON_INTERNAL_PULLUP_ENABLE, BUTTON_CYCLE_TIME_MS, BUTTON_DEBOUNCE_CYCLE_COUNTS);
 }
 
 void ButtonControlPanelClass::FSMInit(void)
 {
-	for (uint8_t index; index < NUMBER_OF_BUTTONS; ++index)
-	{
-		buttonBuffer[index].FSMInit();
-	}
-	voidButtonActionsReleases = true;
-    
-	firstSpeedButtonPressedBuffer = false;
-	secondSpeedButtonPressedBuffer = false;
-	thirdSpeedButtonPressedBuffer = false;
-	lightButtonPressedBuffer = false;	
-    
-	firstSpeedButtonLongPressPressedBuffer = false;
-	secondSpeedButtonLongPressPressedBuffer = false;
-	thirdSpeedButtonLongPressPressedBuffer = false;
-	lightButtonLongPressPressedBuffer = false;
-    
+    FirstSpeedButton.FSMInit();
+    SecondSpeedButton.FSMInit();
+    ThirdSpeedButton.FSMInit();
+    LightButton.FSMInit();
     controlPanelStatus = Unavailable;
+	releasePending = true;    
 }
 
 void ButtonControlPanelClass::FSMRun(void)
 {
-    for (uint8_t index; index < NUMBER_OF_BUTTONS; ++index)
-    {
-        buttonBuffer[index].FSMrun();
-    }
-    if (areAllButtonsReleased())
-    {
-        voidButtonActionsReleases = false;
-    }
-    if (!voidButtonActionsReleases)
-    {
-        if ((!isFirstSpeedButtonPressedAlone()) ||
-            (!isSecondSpeedButtonPressedAlone()) ||
-            (!isThirdSpeedButtonPressedAlone()) ||
-            (!isLightButtonPressedAlone()))
+    FirstSpeedButton.FSMrun();
+    SecondSpeedButton.FSMrun();
+    ThirdSpeedButton.FSMrun();
+    LightButton.FSMrun();   
+    
+    if (!releasePending)
+    {    
+        if (FirstSpeedButton.getButtonCurrentPulseCounts() >= MINIMUM_COUNT_FOR_LONG_PRESS &&
+            SecondSpeedButton.getButtonCurrentPulseCounts() >= MINIMUM_COUNT_FOR_LONG_PRESS && 
+            ThirdSpeedButton.getButtonCurrentPulseCounts() >= MINIMUM_COUNT_FOR_LONG_PRESS &&
+            LightButton.getButtonCurrentPulseCounts() >= MINIMUM_COUNT_FOR_LONG_PRESS)
         {
-            checkingForMultipleButtonPresses = true;
+            controlPanelStatus = FirstSecondThirdSpeedsAndLightButtonsLongPressPressed;
+            releasePending = true;
+            return;
         }
-        if (isFirstSpeedButtonShortPressPressed())
+
+        if (FirstSpeedButton.getButtonCurrentPulseCounts() >= MINIMUM_COUNT_FOR_LONG_PRESS &&
+            SecondSpeedButton.getButtonCurrentPulseCounts() >= MINIMUM_COUNT_FOR_LONG_PRESS && 
+            ThirdSpeedButton.getButtonCurrentPulseCounts() >= MINIMUM_COUNT_FOR_LONG_PRESS && 
+            LightButton.getButtonCurrentPulseCounts() < NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED)
         {
-            firstSpeedButtonPressedBuffer = true;
-            firstSpeedButtonMultipleModeEnabled = true;
+            controlPanelStatus = FirstSecondAndThirdSpeedsButtonsLongPressPressed;
+            releasePending = true;
+            return;
         }
-        if (isFirstSpeedButtonLongPressPressed())
+        
+        if (FirstSpeedButton.getButtonCurrentPulseCounts() >= MINIMUM_COUNT_FOR_LONG_PRESS &&
+            ThirdSpeedButton.getButtonCurrentPulseCounts() >= MINIMUM_COUNT_FOR_LONG_PRESS &&
+            LightButton.getButtonCurrentPulseCounts() >= MINIMUM_COUNT_FOR_LONG_PRESS &&
+            SecondSpeedButton.getButtonCurrentPulseCounts() < NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED)
         {
-            firstSpeedButtonLongPressPressedBuffer = true;
-            firstSpeedButtonMultipleModeEnabled = true;
+            controlPanelStatus = FirstThirdSpeedsAndLightButtonsLongPressPressed;
+            releasePending = true;
+            return;
         }
-        if (isSecondSpeedButtonShortPressPressed())
+        
+        if (FirstSpeedButton.getButtonCurrentPulseCounts() >= MINIMUM_COUNT_FOR_LONG_PRESS &&
+            SecondSpeedButton.getButtonCurrentPulseCounts() >= MINIMUM_COUNT_FOR_LONG_PRESS && 
+            LightButton.getButtonCurrentPulseCounts() >= MINIMUM_COUNT_FOR_LONG_PRESS && 
+            ThirdSpeedButton.getButtonCurrentPulseCounts() < NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED)
         {
-            secondSpeedButtonPressedBuffer = true;
-            secondSpeedButtonMultipleModeEnabled = true;
+            controlPanelStatus = FirstSecondSpeedsAndLightButtonsLongPressPressed;
+            releasePending = true;
+            return;
         }
-        if (isSecondSpeedButtonLongPressPressed())
+        
+        if (SecondSpeedButton.getButtonCurrentPulseCounts() >= MINIMUM_COUNT_FOR_LONG_PRESS && 
+            ThirdSpeedButton.getButtonCurrentPulseCounts() >= MINIMUM_COUNT_FOR_LONG_PRESS &&
+            LightButton.getButtonCurrentPulseCounts() >= MINIMUM_COUNT_FOR_LONG_PRESS && 
+            FirstSpeedButton.getButtonCurrentPulseCounts() < NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED)
         {
-            secondSpeedButtonLongPressPressedBuffer = true;
-            secondSpeedButtonMultipleModeEnabled = true;
+            controlPanelStatus = SecondThirdSpeedsAndLightButtonsLongPressPressed;
+            releasePending = true;
+            return;
         }
-        if (isThirdSpeedButtonShortPressPressed())
+
+        if (FirstSpeedButton.getButtonCurrentPulseCounts() >= MINIMUM_COUNT_FOR_LONG_PRESS)
         {
-            thirdSpeedButtonPressedBuffer = true;
-            thirdSpeedButtonMultipleModeEnabled = true;
-        }
-        if (isThirdSpeedButtonLongPressPressed())
-        {
-            thirdSpeedButtonLongPressPressedBuffer = true;
-            thirdSpeedButtonMultipleModeEnabled = true;
-        }
-        if (isLightButtonShortPressPressed())
-        {
-            lightButtonPressedBuffer = true;
-            lightButtonMultipleModeEnabled = true;
-        }
-        if (isLightButtonLongPressPressed())
-        {
-            lightButtonLongPressPressedBuffer = true;
-            lightButtonMultipleModeEnabled = true;
-        }
-        if (checkingForMultipleButtonPresses)
-        {
-            if (isFirstSpeedButtonMultiplePulsationsStatusValid() &&
-                isSecondSpeedButtonMultiplePulsationsStatusValid() &&
-                isThirdSpeedButtonMultiplePulsationsStatusValid()  &&
-                isLightButtonMultiplePulsationsStatusValid())
+            if (SecondSpeedButton.getButtonCurrentPulseCounts() >= MINIMUM_COUNT_FOR_LONG_PRESS && 
+                LightButton.getButtonCurrentPulseCounts() < NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED &&
+                ThirdSpeedButton.getButtonCurrentPulseCounts() < NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED)
             {
-                processMultipleButtons();
-                firstSpeedButtonPressedBuffer = false;
-                secondSpeedButtonPressedBuffer = false;
-                thirdSpeedButtonPressedBuffer = false;
-                lightButtonPressedBuffer = false;            
-                firstSpeedButtonLongPressPressedBuffer = false;
-                secondSpeedButtonLongPressPressedBuffer = false;
-                thirdSpeedButtonLongPressPressedBuffer = false;
-                lightButtonLongPressPressedBuffer = false;
-                checkingForMultipleButtonPresses = false;
-                firstSpeedButtonMultipleModeEnabled = false;
-                secondSpeedButtonMultipleModeEnabled = false;
-                thirdSpeedButtonMultipleModeEnabled = false;
-                lightButtonMultipleModeEnabled = false;
-                voidButtonActionsReleases = true;
+                controlPanelStatus = FirstAndSecondSpeedsButtonsLongPressPressed;        
+                releasePending = true;
+                return;
+            }
+            if (ThirdSpeedButton.getButtonCurrentPulseCounts() >= MINIMUM_COUNT_FOR_LONG_PRESS && 
+                SecondSpeedButton.getButtonCurrentPulseCounts() < NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED &&
+                LightButton.getButtonCurrentPulseCounts() < NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED)
+            {
+                controlPanelStatus = FirstAndThirdSpeedsButtonsLongPressPressed;
+                releasePending = true;
+                return;
+            }
+            if (LightButton.getButtonCurrentPulseCounts() >= MINIMUM_COUNT_FOR_LONG_PRESS &&
+                SecondSpeedButton.getButtonCurrentPulseCounts() < NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED &&
+                ThirdSpeedButton.getButtonCurrentPulseCounts() < NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED)
+            {
+                controlPanelStatus = FirstSpeedAndLightButtonsLongPressPressed;
+                releasePending = true;                
+                return;
+            }
+            if (SecondSpeedButton.getButtonCurrentPulseCounts() < NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED &&
+                ThirdSpeedButton.getButtonCurrentPulseCounts() < NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED && 
+                LightButton.getButtonCurrentPulseCounts() < NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED)
+            {
+                controlPanelStatus = FirstSpeedButtonLongPressPressed;
+                releasePending = true;
+                return;
+            }
+        }    
+
+        if (SecondSpeedButton.getButtonCurrentPulseCounts() >= MINIMUM_COUNT_FOR_LONG_PRESS)
+        {
+            if (FirstSpeedButton.getButtonCurrentPulseCounts() >= MINIMUM_COUNT_FOR_LONG_PRESS&&
+                ThirdSpeedButton.getButtonCurrentPulseCounts() < NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED && 
+                LightButton.getButtonCurrentPulseCounts() < NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED)
+            {
+                controlPanelStatus = FirstAndSecondSpeedsButtonsLongPressPressed;
+                releasePending = true;                
+                return;
+            }
+            if (ThirdSpeedButton.getButtonCurrentPulseCounts() >= MINIMUM_COUNT_FOR_LONG_PRESS &&
+                FirstSpeedButton.getButtonCurrentPulseCounts() < NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED &&
+                LightButton.getButtonCurrentPulseCounts() < NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED)
+            {
+                controlPanelStatus = SecondAndThirdSpeedsButtonsLongPressPressed;        
+                releasePending = true;
+                return;
+            }
+            if (LightButton.getButtonCurrentPulseCounts() >= MINIMUM_COUNT_FOR_LONG_PRESS &&
+                FirstSpeedButton.getButtonCurrentPulseCounts() < NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED &&
+                ThirdSpeedButton.getButtonCurrentPulseCounts() < NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED)
+            {
+                controlPanelStatus = SecondSpeedAndLightButtonsLongPressPressed;        
+                releasePending = true;
+                return;
+            }
+            if (FirstSpeedButton.getButtonCurrentPulseCounts() < NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED &&
+                ThirdSpeedButton.getButtonCurrentPulseCounts() < NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED &&
+                LightButton.getButtonCurrentPulseCounts() < NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED)
+            {    
+                controlPanelStatus = SecondSpeedButtonLongPressPressed;
+                releasePending = true;
+                return;
             }
         }
-        else
+          
+        if (ThirdSpeedButton.getButtonCurrentPulseCounts() >= MINIMUM_COUNT_FOR_LONG_PRESS)
         {
-            processSingleButton();
-            firstSpeedButtonPressedBuffer = false;
-            secondSpeedButtonPressedBuffer = false;
-            thirdSpeedButtonPressedBuffer = false;
-            lightButtonPressedBuffer = false;            
-            firstSpeedButtonLongPressPressedBuffer = false;
-            secondSpeedButtonLongPressPressedBuffer = false;
-            thirdSpeedButtonLongPressPressedBuffer = false;
-            lightButtonLongPressPressedBuffer = false;
-            voidButtonActionsReleases = true;
+            if (FirstSpeedButton.getButtonCurrentPulseCounts() >= MINIMUM_COUNT_FOR_LONG_PRESS && 
+                SecondSpeedButton.getButtonCurrentPulseCounts() < NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED &&
+                LightButton.getButtonCurrentPulseCounts() < NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED)
+            {
+                controlPanelStatus = FirstAndThirdSpeedsButtonsLongPressPressed;
+                releasePending = true;
+                return;
+            }
+            if (SecondSpeedButton.getButtonCurrentPulseCounts() >= MINIMUM_COUNT_FOR_LONG_PRESS &&
+                FirstSpeedButton.getButtonCurrentPulseCounts() < NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED &&
+                LightButton.getButtonCurrentPulseCounts() < NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED)
+            {
+                controlPanelStatus = SecondAndThirdSpeedsButtonsLongPressPressed;
+                releasePending = true;
+                return;
+            }
+            if (LightButton.getButtonCurrentPulseCounts() >= MINIMUM_COUNT_FOR_LONG_PRESS &&
+                FirstSpeedButton.getButtonCurrentPulseCounts() < NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED &&
+                SecondSpeedButton.getButtonCurrentPulseCounts() < NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED)
+            {
+                controlPanelStatus = ThirdSpeedAndLightButtonsLongPressPressed;
+                releasePending = true;
+                return;
+            }
+            if (FirstSpeedButton.getButtonCurrentPulseCounts() < NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED &&
+                SecondSpeedButton.getButtonCurrentPulseCounts() < NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED &&
+                LightButton.getButtonCurrentPulseCounts() < NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED)
+            {
+                controlPanelStatus = ThirdSpeedButtonLongPressPressed;
+                releasePending = true;
+                return;
+            }
+        }
+        
+        if (LightButton.getButtonCurrentPulseCounts() >= MINIMUM_COUNT_FOR_LONG_PRESS)
+        {
+            if (FirstSpeedButton.getButtonCurrentPulseCounts() >= MINIMUM_COUNT_FOR_LONG_PRESS &&
+                SecondSpeedButton.getButtonCurrentPulseCounts() < NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED &&
+                ThirdSpeedButton.getButtonCurrentPulseCounts() < NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED)
+            {
+                controlPanelStatus = FirstSpeedAndLightButtonsLongPressPressed;
+                releasePending = true;
+                return;
+            }
+            if (SecondSpeedButton.getButtonCurrentPulseCounts() >= MINIMUM_COUNT_FOR_LONG_PRESS  &&
+                FirstSpeedButton.getButtonCurrentPulseCounts() < NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED &&
+                ThirdSpeedButton.getButtonCurrentPulseCounts() < NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED)
+            {
+                controlPanelStatus = SecondSpeedAndLightButtonsLongPressPressed;
+                releasePending = true;
+                return;
+            }
+            if (ThirdSpeedButton.getButtonCurrentPulseCounts() >= MINIMUM_COUNT_FOR_LONG_PRESS &&
+                FirstSpeedButton.getButtonCurrentPulseCounts() < NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED &&
+                SecondSpeedButton.getButtonCurrentPulseCounts() < NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED)
+            {
+                controlPanelStatus = ThirdSpeedAndLightButtonsLongPressPressed;
+                releasePending = true;
+                return;
+            }
+            if (FirstSpeedButton.getButtonCurrentPulseCounts() < NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED &&
+                SecondSpeedButton.getButtonCurrentPulseCounts() < NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED &&
+                ThirdSpeedButton.getButtonCurrentPulseCounts() < NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED)
+            {    
+                controlPanelStatus = LightButtonLongPressPressed;
+                releasePending = true;
+                return;
+            }
+        }
+
+        if (FirstSpeedButton.getButtonCurrentPulseCounts() == 0 &&
+            FirstSpeedButton.getButtonLastPulseCounts() >= MINIMUM_COUNT_FOR_SHORT_PRESS &&
+            FirstSpeedButton.getButtonLastPulseCounts() < MAXIMUM_COUNT_FOR_SHORT_PRESS)
+        {           
+            controlPanelStatus = FirstSpeedButtonPressed;
+            releasePending = true;
+            return;
+        }
+
+        if (SecondSpeedButton.getButtonCurrentPulseCounts() == 0 &&
+            SecondSpeedButton.getButtonLastPulseCounts() >= MINIMUM_COUNT_FOR_SHORT_PRESS &&
+            SecondSpeedButton.getButtonLastPulseCounts() < MAXIMUM_COUNT_FOR_SHORT_PRESS)
+        {            
+            controlPanelStatus = SecondSpeedButtonPressed;
+            releasePending = true;
+            return;
+        }
+
+        if (ThirdSpeedButton.getButtonCurrentPulseCounts() == 0 && 
+            ThirdSpeedButton.getButtonLastPulseCounts() >= MINIMUM_COUNT_FOR_SHORT_PRESS &&
+            ThirdSpeedButton.getButtonLastPulseCounts() < MAXIMUM_COUNT_FOR_SHORT_PRESS)
+        {            
+            controlPanelStatus = ThirdSpeedButtonPressed;
+            releasePending = true;
+            return;
+        }
+
+        if (LightButton.getButtonCurrentPulseCounts() == 0 && 
+            LightButton.getButtonLastPulseCounts() >= MINIMUM_COUNT_FOR_SHORT_PRESS &&
+            LightButton.getButtonLastPulseCounts() < MAXIMUM_COUNT_FOR_SHORT_PRESS)
+        {            
+            controlPanelStatus = LightButtonPressed;
+            releasePending = true;
+            return;
         }
     }
-}
 
-
-void ButtonControlPanelClass::processSingleButton(void)
-{
-    controlPanelStatus = AllButtonsReleased;
-    if (firstSpeedButtonPressedBuffer)
+    if (FirstSpeedButton.getButtonCurrentPulseCounts() == 0 &&
+        SecondSpeedButton.getButtonCurrentPulseCounts() == 0 &&
+        ThirdSpeedButton.getButtonCurrentPulseCounts() == 0 &&
+        LightButton.getButtonCurrentPulseCounts() == 0 &&
+        FirstSpeedButton.getButtonLastPulseCounts() == 0 &&
+        SecondSpeedButton.getButtonLastPulseCounts() == 0 &&
+        ThirdSpeedButton.getButtonLastPulseCounts() == 0 &&
+        LightButton.getButtonLastPulseCounts() == 0)
     {
-        controlPanelStatus = FirstSpeedButtonAsserted;
-    }
-    if (firstSpeedButtonLongPressPressedBuffer)
-    {
-        controlPanelStatus = FirstSpeedButtonLongPressAsserted;
-    }
-    if (secondSpeedButtonPressedBuffer)
-    {
-        controlPanelStatus = SecondSpeedButtonAsserted;
-    }
-    if (secondSpeedButtonLongPressPressedBuffer)
-    {
-        controlPanelStatus = SecondSpeedButtonLongPressAsserted;
-    }
-    if (thirdSpeedButtonPressedBuffer)
-    {
-        controlPanelStatus = ThirdSpeedButtonAsserted;
-    }
-    if (thirdSpeedButtonLongPressPressedBuffer)
-    {
-        controlPanelStatus = ThirdSpeedButtonLongPressAsserted;
-    }
-    if (lightButtonPressedBuffer)
-    {
-        controlPanelStatus = LightButtonAsserted;
-    }
-    if (lightButtonLongPressPressedBuffer)
-    {
-        controlPanelStatus = LightButtonLongPressAsserted;
-    }  
-}
-
-void ButtonControlPanelClass::processMultipleButtons(void)
-{
-    if (firstSpeedButtonLongPressPressedBuffer &&
-        secondSpeedButtonLongPressPressedBuffer)
-    {
-        controlPanelStatus = FirstAndSecondSpeedsButtonsLongPressAsserted;
-    }
-    if (firstSpeedButtonLongPressPressedBuffer && 
-        thirdSpeedButtonLongPressPressedBuffer)
-    {
-        controlPanelStatus = FirstAndThirdSpeedsButtonsLongPressAsserted;
-    }
-    if (secondSpeedButtonLongPressPressedBuffer && 
-        thirdSpeedButtonLongPressPressedBuffer)
-    {
-        controlPanelStatus = SecondAndThirdSpeedsButtonsLongPressAsserted;
-    }
-    if (firstSpeedButtonLongPressPressedBuffer &&
-        secondSpeedButtonLongPressPressedBuffer &&
-        thirdSpeedButtonLongPressPressedBuffer)
-    {
-        controlPanelStatus = FirstSecondAndThirdSpeedsButtonsLongPressAsserted;
-    }
-    if (firstSpeedButtonLongPressPressedBuffer &&
-        lightButtonLongPressPressedBuffer)
-    {
-        controlPanelStatus = FirstSpeedAndLightButtonsLongPressAsserted;
-    }
-    if (secondSpeedButtonLongPressPressedBuffer && 
-        lightButtonLongPressPressedBuffer)
-    {
-        controlPanelStatus = SecondSpeedAndLightButtonsLongPressAsserted;
-    }    
-    if (thirdSpeedButtonLongPressPressedBuffer &&
-        lightButtonLongPressPressedBuffer)
-    {
-        controlPanelStatus = ThirdSpeedAndLightButtonsLongPressAsserted;
-    }
-    if (firstSpeedButtonLongPressPressedBuffer &&
-        secondSpeedButtonLongPressPressedBuffer &&
-        lightButtonLongPressPressedBuffer)
-    {
-        controlPanelStatus = FirstSecondSpeedsAndLightButtonsLongPressAsserted;
-    }
-    if (firstSpeedButtonLongPressPressedBuffer && 
-        thirdSpeedButtonLongPressPressedBuffer &&
-        lightButtonLongPressPressedBuffer)
-    {
-        controlPanelStatus = FirstThirdSpeedsAndLightButtonsLongPressAsserted;
-    }
-    if (secondSpeedButtonLongPressPressedBuffer && 
-        thirdSpeedButtonLongPressPressedBuffer &&
-        lightButtonLongPressPressedBuffer)
-    {
-        controlPanelStatus = SecondThirdSpeedsAndLightButtonsLongPressAsserted;
-    }
-    if (firstSpeedButtonLongPressPressedBuffer &&
-        secondSpeedButtonLongPressPressedBuffer &&
-        thirdSpeedButtonLongPressPressedBuffer &&
-        lightButtonLongPressPressedBuffer)
-    {
-        controlPanelStatus = FirstSecondThirdSpeedsAndLightButtonsLongPressAsserted;
-    }    
-        
-}
-
-boolean ButtonControlPanelClass::areAllButtonsReleased(void)
-{
-    return (buttonBuffer[1].getButtonCurrentPulseCounts() == 0 && 
-            buttonBuffer[2].getButtonCurrentPulseCounts() == 0 && 
-            buttonBuffer[3].getButtonCurrentPulseCounts() == 0 && 
-            buttonBuffer[0].getButtonCurrentPulseCounts() == 0);
-}
-    
-boolean ButtonControlPanelClass::isFirstSpeedButtonPressedAlone(void)
-{
-    if (buttonBuffer[1].getButtonCurrentPulseCounts() >= NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED && 
-        (buttonBuffer[2].getButtonCurrentPulseCounts() > 0 || buttonBuffer[3].getButtonCurrentPulseCounts() > 0 || buttonBuffer[0].getButtonCurrentPulseCounts() > 0))
-    {
-      firstSpeedButtonMultipleModeEnabled = true;
-    }
-    return firstSpeedButtonMultipleModeEnabled;    
-}
-
-boolean ButtonControlPanelClass::isSecondSpeedButtonPressedAlone(void)
-{
-    if (buttonBuffer[2].getButtonCurrentPulseCounts() >= NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED && 
-        (buttonBuffer[1].getButtonCurrentPulseCounts() > 0 || buttonBuffer[3].getButtonCurrentPulseCounts() > 0 || buttonBuffer[0].getButtonCurrentPulseCounts() > 0))
-    {
-      secondSpeedButtonMultipleModeEnabled = true;
-    }
-    return secondSpeedButtonMultipleModeEnabled;    
-}
-        
-boolean ButtonControlPanelClass::isThirdSpeedButtonPressedAlone(void)
-{
-    if (buttonBuffer[3].getButtonCurrentPulseCounts() >= NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED && 
-        (buttonBuffer[1].getButtonCurrentPulseCounts() > 0 || buttonBuffer[2].getButtonCurrentPulseCounts() > 0 || buttonBuffer[0].getButtonCurrentPulseCounts() > 0))
-    {
-      thirdSpeedButtonMultipleModeEnabled = true;
-    }
-    return thirdSpeedButtonMultipleModeEnabled;    
-}  
-
-boolean ButtonControlPanelClass::isLightButtonPressedAlone(void)
-{
-    if (buttonBuffer[0].getButtonCurrentPulseCounts() >= NUMBER_OF_CYCLES_TO_START_MONITORING_MULTIPLE_BUTTONS_PRESSED && 
-        (buttonBuffer[1].getButtonCurrentPulseCounts() > 0 || buttonBuffer[2].getButtonCurrentPulseCounts() > 0 || buttonBuffer[3].getButtonCurrentPulseCounts() > 0))
-    {
-      lightButtonMultipleModeEnabled = true;
-    }
-    return lightButtonMultipleModeEnabled;    
-}
-
-boolean ButtonControlPanelClass::isFirstSpeedButtonMultiplePulsationsStatusValid(void)
-{
-    return !(firstSpeedButtonMultipleModeEnabled &&
-            !firstSpeedButtonPressedBuffer &&
-            !firstSpeedButtonLongPressPressedBuffer);
-}
-
-boolean ButtonControlPanelClass::isSecondSpeedButtonMultiplePulsationsStatusValid(void)
-{
-    return !(secondSpeedButtonMultipleModeEnabled &&
-            !secondSpeedButtonPressedBuffer &&
-            !secondSpeedButtonLongPressPressedBuffer);
+        controlPanelStatus = AllButtonsReleased;
+        releasePending = false;
+    }   
 } 
 
-boolean ButtonControlPanelClass::isThirdSpeedButtonMultiplePulsationsStatusValid(void)
-{
-    return !(thirdSpeedButtonMultipleModeEnabled &&
-            !thirdSpeedButtonPressedBuffer &&
-            !thirdSpeedButtonLongPressPressedBuffer);
-} 
-
-boolean ButtonControlPanelClass::isLightButtonMultiplePulsationsStatusValid(void)
-{
-    return !(lightButtonMultipleModeEnabled &&
-            !lightButtonPressedBuffer &&
-            !lightButtonLongPressPressedBuffer);
-} 
-
-boolean ButtonControlPanelClass::isFirstSpeedButtonShortPressPressed(void)
-{
-    return (buttonBuffer[1].getButtonCurrentPulseCounts() == 0 &&
-            buttonBuffer[1].getButtonLastPulseCounts() >= MINIMUM_COUNT_FOR_SHORT_PRESS &&
-            buttonBuffer[1].getButtonLastPulseCounts() < MAXIMUM_COUNT_FOR_SHORT_PRESS);    
-}
-
-boolean ButtonControlPanelClass::isSecondSpeedButtonShortPressPressed(void)
-{
-    return (buttonBuffer[2].getButtonCurrentPulseCounts() == 0 &&
-            buttonBuffer[2].getButtonLastPulseCounts() >= MINIMUM_COUNT_FOR_SHORT_PRESS &&
-            buttonBuffer[2].getButtonLastPulseCounts() < MAXIMUM_COUNT_FOR_SHORT_PRESS);  
-}
-
-boolean ButtonControlPanelClass::isThirdSpeedButtonShortPressPressed(void)
-{
-    return (buttonBuffer[3].getButtonCurrentPulseCounts() == 0 &&
-            buttonBuffer[3].getButtonLastPulseCounts() >= MINIMUM_COUNT_FOR_SHORT_PRESS &&
-            buttonBuffer[3].getButtonLastPulseCounts() < MAXIMUM_COUNT_FOR_SHORT_PRESS);   
-}
-
-boolean ButtonControlPanelClass::isLightButtonShortPressPressed(void)
-{
-    return (buttonBuffer[0].getButtonCurrentPulseCounts() == 0 &&
-            buttonBuffer[0].getButtonLastPulseCounts() >= MINIMUM_COUNT_FOR_SHORT_PRESS &&
-            buttonBuffer[0].getButtonLastPulseCounts() < MAXIMUM_COUNT_FOR_SHORT_PRESS);   
-}
-
-boolean ButtonControlPanelClass::isFirstSpeedButtonLongPressPressed(void)
-{
-    return (buttonBuffer[1].getButtonCurrentPulseCounts() >= MINIMUM_COUNT_FOR_LONG_PRESS); 
-}
-
-boolean ButtonControlPanelClass::isSecondSpeedButtonLongPressPressed(void)
-{
-    return (buttonBuffer[2].getButtonCurrentPulseCounts() >= MINIMUM_COUNT_FOR_LONG_PRESS);   
-}
-
-boolean ButtonControlPanelClass::isThirdSpeedButtonLongPressPressed(void)
-{
-    return (buttonBuffer[3].getButtonCurrentPulseCounts() >= MINIMUM_COUNT_FOR_LONG_PRESS);   
-}
-
-boolean ButtonControlPanelClass::isLightButtonLongPressPressed(void)
-{
-    return (buttonBuffer[0].getButtonCurrentPulseCounts() >= MINIMUM_COUNT_FOR_LONG_PRESS);   
-}
-
-boolean ButtonControlPanelClass::areAllButtonsReleasedAsserted(void)
+boolean ButtonControlPanelClass::areAllButtonsReleasedPressed(void)
 {
     if (controlPanelStatus == AllButtonsReleased)
     {
@@ -369,9 +286,9 @@ boolean ButtonControlPanelClass::areAllButtonsReleasedAsserted(void)
     return false;
 }
 
-boolean ButtonControlPanelClass::isFirstSpeedButtonAsserted(void)
+boolean ButtonControlPanelClass::isFirstSpeedButtonPressed(void)
 {
-    if (controlPanelStatus == FirstSpeedButtonAsserted)
+    if (controlPanelStatus == FirstSpeedButtonPressed)
     {
         controlPanelStatus = Unavailable;
         return true;
@@ -379,9 +296,9 @@ boolean ButtonControlPanelClass::isFirstSpeedButtonAsserted(void)
     return false;
 }
 
-boolean ButtonControlPanelClass::isSecondSpeedButtonAsserted(void)
+boolean ButtonControlPanelClass::isSecondSpeedButtonPressed(void)
 {
-    if (controlPanelStatus == SecondSpeedButtonAsserted)
+    if (controlPanelStatus == SecondSpeedButtonPressed)
     {
         controlPanelStatus = Unavailable;
         return true;
@@ -389,9 +306,9 @@ boolean ButtonControlPanelClass::isSecondSpeedButtonAsserted(void)
     return false;
 }
 
-boolean ButtonControlPanelClass::isThirdSpeedButtonAsserted(void)
+boolean ButtonControlPanelClass::isThirdSpeedButtonPressed(void)
 {
-    if (controlPanelStatus == ThirdSpeedButtonAsserted)
+    if (controlPanelStatus == ThirdSpeedButtonPressed)
     {
         controlPanelStatus = Unavailable;
         return true;
@@ -399,9 +316,9 @@ boolean ButtonControlPanelClass::isThirdSpeedButtonAsserted(void)
     return false;
 }
 
-boolean ButtonControlPanelClass::isLightButtonAsserted(void)
+boolean ButtonControlPanelClass::isLightButtonPressed(void)
 {
-    if (controlPanelStatus == LightButtonAsserted)
+    if (controlPanelStatus == LightButtonPressed)
     {
         controlPanelStatus = Unavailable;
         return true;
@@ -409,9 +326,9 @@ boolean ButtonControlPanelClass::isLightButtonAsserted(void)
     return false;
 }
 
-boolean ButtonControlPanelClass::isFirstSpeedButtonLongPressAsserted(void)
+boolean ButtonControlPanelClass::isFirstSpeedButtonLongPressPressed(void)
 {
-    if (controlPanelStatus == FirstSpeedButtonLongPressAsserted)
+    if (controlPanelStatus == FirstSpeedButtonLongPressPressed)
     {
         controlPanelStatus = Unavailable;
         return true;
@@ -419,9 +336,9 @@ boolean ButtonControlPanelClass::isFirstSpeedButtonLongPressAsserted(void)
     return false;
 }
 
-boolean ButtonControlPanelClass::isSecondSpeedButtonLongPressAsserted(void)
+boolean ButtonControlPanelClass::isSecondSpeedButtonLongPressPressed(void)
 {
-    if (controlPanelStatus == SecondSpeedButtonLongPressAsserted)
+    if (controlPanelStatus == SecondSpeedButtonLongPressPressed)
     {
         controlPanelStatus = Unavailable;
         return true;
@@ -429,9 +346,9 @@ boolean ButtonControlPanelClass::isSecondSpeedButtonLongPressAsserted(void)
     return false;    
 }
 
-boolean ButtonControlPanelClass::isThirdSpeedButtonLongPressAsserted(void)
+boolean ButtonControlPanelClass::isThirdSpeedButtonLongPressPressed(void)
 {
-    if (controlPanelStatus == ThirdSpeedButtonLongPressAsserted)
+    if (controlPanelStatus == ThirdSpeedButtonLongPressPressed)
     {
         controlPanelStatus = Unavailable;
         return true;
@@ -439,9 +356,9 @@ boolean ButtonControlPanelClass::isThirdSpeedButtonLongPressAsserted(void)
     return false;
 }
 
-boolean ButtonControlPanelClass::isLightButtonLongPressAsserted(void)
+boolean ButtonControlPanelClass::isLightButtonLongPressPressed(void)
 {
-    if (controlPanelStatus == LightButtonLongPressAsserted)
+    if (controlPanelStatus == LightButtonLongPressPressed)
     {
         controlPanelStatus = Unavailable;
         return true;
@@ -449,9 +366,9 @@ boolean ButtonControlPanelClass::isLightButtonLongPressAsserted(void)
     return false;
 }
 
-boolean ButtonControlPanelClass::areFirstAndSecondSpeedsButtonsLongPressAsserted(void)
+boolean ButtonControlPanelClass::areFirstAndSecondSpeedsButtonsLongPressPressed(void)
 {
-    if (controlPanelStatus == FirstAndSecondSpeedsButtonsLongPressAsserted)
+    if (controlPanelStatus == FirstAndSecondSpeedsButtonsLongPressPressed)
     {
         controlPanelStatus = Unavailable;
         return true;
@@ -459,9 +376,9 @@ boolean ButtonControlPanelClass::areFirstAndSecondSpeedsButtonsLongPressAsserted
     return false;
 }
 
-boolean ButtonControlPanelClass::areFirstAndThirdSpeedsButtonsLongPressAsserted(void)
+boolean ButtonControlPanelClass::areFirstAndThirdSpeedsButtonsLongPressPressed(void)
 {
-    if (controlPanelStatus == FirstAndThirdSpeedsButtonsLongPressAsserted)
+    if (controlPanelStatus == FirstAndThirdSpeedsButtonsLongPressPressed)
     {
         controlPanelStatus = Unavailable;
         return true;
@@ -469,9 +386,9 @@ boolean ButtonControlPanelClass::areFirstAndThirdSpeedsButtonsLongPressAsserted(
     return false;
 }
 
-boolean ButtonControlPanelClass::areSecondAndThirdSpeedsButtonsLongPressAsserted(void)
+boolean ButtonControlPanelClass::areSecondAndThirdSpeedsButtonsLongPressPressed(void)
 {
-    if (controlPanelStatus == SecondAndThirdSpeedsButtonsLongPressAsserted)
+    if (controlPanelStatus == SecondAndThirdSpeedsButtonsLongPressPressed)
     {
         controlPanelStatus = Unavailable;
         return true;
@@ -479,9 +396,9 @@ boolean ButtonControlPanelClass::areSecondAndThirdSpeedsButtonsLongPressAsserted
     return false;
 }
 
-boolean ButtonControlPanelClass::areFirstSecondAndThirdSpeedsButtonsLongPressAsserted(void)
+boolean ButtonControlPanelClass::areFirstSecondAndThirdSpeedsButtonsLongPressPressed(void)
 {
-    if (controlPanelStatus == FirstSecondAndThirdSpeedsButtonsLongPressAsserted)
+    if (controlPanelStatus == FirstSecondAndThirdSpeedsButtonsLongPressPressed)
     {
         controlPanelStatus = Unavailable;
         return true;
@@ -489,9 +406,9 @@ boolean ButtonControlPanelClass::areFirstSecondAndThirdSpeedsButtonsLongPressAss
     return false;
 }
 
-boolean ButtonControlPanelClass::areFirstSpeedAndLightButtonsLongPressAsserted(void)
+boolean ButtonControlPanelClass::areFirstSpeedAndLightButtonsLongPressPressed(void)
 {
-    if (controlPanelStatus == FirstSpeedAndLightButtonsLongPressAsserted)
+    if (controlPanelStatus == FirstSpeedAndLightButtonsLongPressPressed)
     {
         controlPanelStatus = Unavailable;
         return true;
@@ -499,9 +416,9 @@ boolean ButtonControlPanelClass::areFirstSpeedAndLightButtonsLongPressAsserted(v
     return false;
 }
 
-boolean ButtonControlPanelClass::areSecondSpeedAndLightButtonsLongPressAsserted(void)
+boolean ButtonControlPanelClass::areSecondSpeedAndLightButtonsLongPressPressed(void)
 {
-    if (controlPanelStatus == SecondSpeedAndLightButtonsLongPressAsserted)
+    if (controlPanelStatus == SecondSpeedAndLightButtonsLongPressPressed)
     {
         controlPanelStatus = Unavailable;
         return true;
@@ -509,9 +426,9 @@ boolean ButtonControlPanelClass::areSecondSpeedAndLightButtonsLongPressAsserted(
     return false;
 }
 
-boolean ButtonControlPanelClass::areThirdSpeedAndLightButtonsLongPressAsserted(void)
+boolean ButtonControlPanelClass::areThirdSpeedAndLightButtonsLongPressPressed(void)
 {
-    if (controlPanelStatus == ThirdSpeedAndLightButtonsLongPressAsserted)
+    if (controlPanelStatus == ThirdSpeedAndLightButtonsLongPressPressed)
     {
         controlPanelStatus = Unavailable;
         return true;
@@ -519,9 +436,9 @@ boolean ButtonControlPanelClass::areThirdSpeedAndLightButtonsLongPressAsserted(v
     return false;
 }
 
-boolean ButtonControlPanelClass::areFirstSecondSpeedsAndLightButtonsLongPressAsserted(void)
+boolean ButtonControlPanelClass::areFirstSecondSpeedsAndLightButtonsLongPressPressed(void)
 {
-    if (controlPanelStatus == FirstSecondSpeedsAndLightButtonsLongPressAsserted)
+    if (controlPanelStatus == FirstSecondSpeedsAndLightButtonsLongPressPressed)
     {
         controlPanelStatus = Unavailable;
         return true;
@@ -529,9 +446,9 @@ boolean ButtonControlPanelClass::areFirstSecondSpeedsAndLightButtonsLongPressAss
     return false;
 }
 
-boolean ButtonControlPanelClass::areFirstThirdSpeedsAndLightButtonsLongPressAsserted(void)
+boolean ButtonControlPanelClass::areFirstThirdSpeedsAndLightButtonsLongPressPressed(void)
 {
-    if (controlPanelStatus == FirstThirdSpeedsAndLightButtonsLongPressAsserted)
+    if (controlPanelStatus == FirstThirdSpeedsAndLightButtonsLongPressPressed)
     {
         controlPanelStatus = Unavailable;
         return true;
@@ -539,9 +456,9 @@ boolean ButtonControlPanelClass::areFirstThirdSpeedsAndLightButtonsLongPressAsse
     return false;
 }
 
-boolean ButtonControlPanelClass::areSecondThirdSpeedsAndLightButtonsLongPressAsserted(void)
+boolean ButtonControlPanelClass::areSecondThirdSpeedsAndLightButtonsLongPressPressed(void)
 {
-    if (controlPanelStatus == SecondThirdSpeedsAndLightButtonsLongPressAsserted)
+    if (controlPanelStatus == SecondThirdSpeedsAndLightButtonsLongPressPressed)
     {
         controlPanelStatus = Unavailable;
         return true;
@@ -549,9 +466,9 @@ boolean ButtonControlPanelClass::areSecondThirdSpeedsAndLightButtonsLongPressAss
     return false;
 }
 
-boolean ButtonControlPanelClass::areFirstSecondThirdSpeedsAndLightButtonsLongPressAsserted(void)
+boolean ButtonControlPanelClass::areFirstSecondThirdSpeedsAndLightButtonsLongPressPressed(void)
 {
-    if (controlPanelStatus == FirstSecondThirdSpeedsAndLightButtonsLongPressAsserted)
+    if (controlPanelStatus == FirstSecondThirdSpeedsAndLightButtonsLongPressPressed)
     {
         controlPanelStatus = Unavailable;
         return true;

@@ -12,109 +12,109 @@ void setup()
 void loop()
 {
     boolean toPrintLine = false;
-    if (TheButtons.areAllButtonsReleasedAsserted())
+    if (TheButtons.areAllButtonsReleasedPressed())
     {
-        Serial.println("All buttons released");
+        //Serial.println(F("All buttons released"));
         toPrintLine = true;
     }  
-    if (TheButtons.isFirstSpeedButtonAsserted())
+    if (TheButtons.isFirstSpeedButtonPressed())
     {
-       Serial.println("First speed button asserted");
+       Serial.println(F("First speed button pressed"));
        toPrintLine = true;
     }
-    if (TheButtons.isSecondSpeedButtonAsserted())
+    if (TheButtons.isSecondSpeedButtonPressed())
     {
-       Serial.println("Second speed button asserted");
+       Serial.println(F("Second speed button pressed"));
        toPrintLine = true;
     }
-    if (TheButtons.isThirdSpeedButtonAsserted())
+    if (TheButtons.isThirdSpeedButtonPressed())
     {
-       Serial.println("Third speed button asserted");
+       Serial.println(F("Third speed button pressed"));
        toPrintLine = true;
     }
-    if (TheButtons.isLightButtonAsserted())
+    if (TheButtons.isLightButtonPressed())
     {
-       Serial.println("Light button asserted");
+       Serial.println(F("Light button pressed"));
        toPrintLine = true;
     }
-    if (TheButtons.isFirstSpeedButtonLongPressAsserted())
+    if (TheButtons.isFirstSpeedButtonLongPressPressed())
     {
-       Serial.println("First speed button long press asserted");
+       Serial.println(F("First speed button long press pressed"));
        toPrintLine = true;
     }
-    if (TheButtons.isSecondSpeedButtonLongPressAsserted())
+    if (TheButtons.isSecondSpeedButtonLongPressPressed())
     {
-       Serial.println("Second speed button long press asserted");
+       Serial.println(F("Second speed button long press pressed"));
        toPrintLine = true;
     }
-    if (TheButtons.isThirdSpeedButtonLongPressAsserted())
+    if (TheButtons.isThirdSpeedButtonLongPressPressed())
     {
-       Serial.println("Third speed button long press asserted");
+       Serial.println(F("Third speed button long press pressed"));
        toPrintLine = true;
     }
-    if (TheButtons.isLightButtonLongPressAsserted())
+    if (TheButtons.isLightButtonLongPressPressed())
     {
-       Serial.println("Light button long press asserted");
+       Serial.println(F("Light button long press pressed"));
        toPrintLine = true;
     }
-    if (TheButtons.areFirstAndSecondSpeedsButtonsLongPressAsserted())
+    if (TheButtons.areFirstAndSecondSpeedsButtonsLongPressPressed())
     {
-       Serial.println("First and second speed buttons long press asserted");
+       Serial.println(F("First and second speed buttons long press pressed"));
        toPrintLine = true;
     }
-    if (TheButtons.areFirstAndThirdSpeedsButtonsLongPressAsserted())
+    if (TheButtons.areFirstAndThirdSpeedsButtonsLongPressPressed())
     {
-       Serial.println("First and third speed buttons long press asserted");
+       Serial.println(F("First and third speed buttons long press pressed"));
        toPrintLine = true;
     }
-    if (TheButtons.areSecondAndThirdSpeedsButtonsLongPressAsserted())
+    if (TheButtons.areSecondAndThirdSpeedsButtonsLongPressPressed())
     {
-       Serial.println("Second and third speed buttons long press asserted");
+       Serial.println(F("Second and third speed buttons long press pressed"));
        toPrintLine = true;
     }
-    if (TheButtons.areFirstSecondAndThirdSpeedsButtonsLongPressAsserted())
+    if (TheButtons.areFirstSecondAndThirdSpeedsButtonsLongPressPressed())
     {
-       Serial.println("First, second and third speed buttons long press asserted");
+       Serial.println(F("First, second and third speed buttons long press pressed"));
        toPrintLine = true;
     }
-    if (TheButtons.areFirstSpeedAndLightButtonsLongPressAsserted())
+    if (TheButtons.areFirstSpeedAndLightButtonsLongPressPressed())
     {
-       Serial.println("First speed and light buttons long press asserted");
+       Serial.println(F("First speed and light buttons long press pressed"));
        toPrintLine = true;
     }
-    if (TheButtons.areSecondSpeedAndLightButtonsLongPressAsserted())
+    if (TheButtons.areSecondSpeedAndLightButtonsLongPressPressed())
     {
-       Serial.println("Second speed and light buttons long press asserted");
+       Serial.println(F("Second speed and light buttons long press pressed"));
        toPrintLine = true;
     }
-    if (TheButtons.areThirdSpeedAndLightButtonsLongPressAsserted())
+    if (TheButtons.areThirdSpeedAndLightButtonsLongPressPressed())
     {
-       Serial.println("Third speed and light buttons long press asserted");
+       Serial.println(F("Third speed and light buttons long press pressed"));
        toPrintLine = true;
     }
-    if (TheButtons.areFirstSecondSpeedsAndLightButtonsLongPressAsserted())
+    if (TheButtons.areFirstSecondSpeedsAndLightButtonsLongPressPressed())
     {
-       Serial.println("First and second speed and light buttons long press asserted");
+       Serial.println(F("First and second speed and light buttons long press pressed"));
        toPrintLine = true;
     }
-    if (TheButtons.areFirstThirdSpeedsAndLightButtonsLongPressAsserted())
+    if (TheButtons.areFirstThirdSpeedsAndLightButtonsLongPressPressed())
     {
-       Serial.println("First and third speed and light buttons long press asserted");
+       Serial.println(F("First and third speed and light buttons long press pressed"));
        toPrintLine = true;
     }
-    if (TheButtons.areSecondThirdSpeedsAndLightButtonsLongPressAsserted())
+    if (TheButtons.areSecondThirdSpeedsAndLightButtonsLongPressPressed())
     {
-       Serial.println("Second and third speed and light buttons long press asserted");
+       Serial.println(F("Second and third speed and light buttons long press pressed"));
        toPrintLine = true;
     }
-    if (TheButtons.areFirstSecondThirdSpeedsAndLightButtonsLongPressAsserted())
+    if (TheButtons.areFirstSecondThirdSpeedsAndLightButtonsLongPressPressed())
     {
-       Serial.println("All buttons long press asserted");
+       Serial.println(F("All buttons long press pressed"));
        toPrintLine = true;
     }
     if (toPrintLine)
     {
-        Serial.println("...................................................");
+        //Serial.println(F("..................................................."));
     }
-    TheButtons.FSMRun();
+    TheButtons.FSMRun();    
 }
