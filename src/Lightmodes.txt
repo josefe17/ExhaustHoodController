@@ -19,7 +19,7 @@ Off largo + 2 largo + luz largo=> Luz sólo desconectable por la encimera
 Off largo + 3 largo + luz largo=>  => Luz controlable por la encimera
 
 Off largo + 2 largo => toggle de la encimera sólo enciende la campana al último ajuste (la velocidad sólo se puede cambiar por la campana)
-Off largo + 3 largo => toggle de el comando de velocidad de la encimera es aumentado un escalón (salvo off)
+Off largo + 3 largo => toggle de el comando de velocidad de la encimera es aumentado un escalón (salvo off) -> Mejor no, por ahora vacío
 Off largo + 2 largo + 3 largo => toggle hob2hood
 Off largo + 2 largo + 3 largo + luz largo => toggle desactivación extracción sólo al quitar la luz (delay)
 
