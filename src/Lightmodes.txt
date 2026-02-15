@@ -18,10 +18,10 @@ Off largo + luz largo=> Luz no controlable por la encimera
 Off largo + 2 largo + luz largo=> Luz sólo desconectable por la encimera
 Off largo + 3 largo + luz largo=>  => Luz controlable por la encimera
 
-Off largo + 2 largo => la encimera sólo enciende la campana al último ajuste (la velocidad sólo se puede cambiar por la campana)
-Off largo + 3 largo => el comando de velocidad de la encimera es aumentado un escalón (salvo off)
-Off largo + 2 largo + 3 largo => hob2hood operacion normal extracción
-Off largo + 2 largo + 3 largo + luz largo => hob2hood deshabilitado extracción
+Off largo + 2 largo => toggle de la encimera sólo enciende la campana al último ajuste (la velocidad sólo se puede cambiar por la campana)
+Off largo + 3 largo => toggle de el comando de velocidad de la encimera es aumentado un escalón (salvo off)
+Off largo + 2 largo + 3 largo => toggle hob2hood
+Off largo + 2 largo + 3 largo + luz largo => toggle desactivación extracción sólo al quitar la luz (delay)
 
 Luz largo + 2 largo => habilita y deshabilita el control de cornisas desde la campana y todas las pulsaciones del
 botón de la luz hacen toggle de la luz cuando está deshabilitado
